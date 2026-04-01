@@ -115,37 +115,82 @@ CATEGORY_TONE = {
 }
 
 
-def get_peon_line_llm(category: str, summary: str) -> str | None:
-    """Generate a contextual Peon line via Claude CLI. Returns None on failure."""
+ANIMATION_DESCRIPTIONS = {
+    1: "mouth opens wide, surprised/alert — good for first reactions",
+    2: "head turn, talking calmly — good for acknowledgments",
+    3: "neutral to talking — good for starting work",
+    4: "big mouth open, energetic — good for excitement or errors",
+    5: "teeth showing, talking — good for complaints or effort",
+    6: "subtle movement, restrained — good for waiting or thinking",
+    7: "wide mouth, very animated — good for celebrations or panic",
+    8: "talking with head shift — good for finishing up or explaining",
+}
+
+
+def get_peon_line_llm(category: str, summary: str, with_animation: bool = False) -> str | tuple[str, int] | None:
+    """Generate a contextual Peon line via Claude CLI.
+
+    If with_animation=True, also returns animation number (1-8).
+    Returns None on failure.
+    """
     try:
         import subprocess
 
         tone = CATEGORY_TONE.get(category, "flat")
-        prompt = f"""You are a Warcraft 3 Peon — a tired orc laborer who also happens to be a coding assistant. React to what your Claude Code agent just did.
+
+        anim_block = ""
+        if with_animation:
+            anim_lines = "\n".join(f"  {k}: {v}" for k, v in ANIMATION_DESCRIPTIONS.items())
+            anim_block = f"""
+
+Also pick which animation (1-8) best fits the mood:
+{anim_lines}
+
+Output format — TWO lines, nothing else:
+Line 1: the voice line
+Line 2: just the animation number (1-8)"""
+        else:
+            anim_block = "\n\nOutput ONLY the voice line. No quotes, no punctuation at end unless it's ! or ?"
+
+        prompt = f"""You are a Warcraft 3 Peon — a tired orc laborer who codes. React to what your Claude Code agent just did.
 
 Tone: {tone}
-What the agent just did: {summary}
+Agent's recent activity: {summary}
 
 Rules:
 - MAX 6 words. Shorter is better.
 - Use "Me" not "I" ("Me fixed it", not "I fixed it")
-- Reference ACTIONS and OUTCOMES from the agent's work (what was fixed, how many tests, what errored) — NOT package names, library names, or npm modules
-- OK: "Auth fixed, forty tests pass", "Build fail, log bad"
-- NOT OK: "Me fixed mistralai SSL cert" or any specific package/tool name
-- Orcish words OK: Zug zug, Dabu, Lok'tar, Swobu
-- Deadpan delivery — say positive things flatly, like you're exhausted
-- Output ONLY the voice line. No quotes, no punctuation at end unless it's ! or ?"""
+- Your line MUST reference something SPECIFIC from the agent's activity above — what action it took, what outcome happened, what file it touched, what error occurred. Be concrete, not generic.
+- OK: "Auth tests all pass now", "Build broke, me fix", "Wrote six new files dabu"
+- NOT OK: Generic lines like "Work complete" or "Zug zug" with no context. Also NOT OK: raw package/library names the user wouldn't recognize.
+- Orcish flavor OK: Zug zug, Dabu, Lok'tar, Swobu — but always combined with specific context
+- Deadpan delivery — state facts flatly, like you're exhausted from the work{anim_block}"""
 
         result = subprocess.run(
             [CLAUDE_BIN, "--print", "--model", "claude-haiku-4-5-20251001"],
             input=prompt,
             capture_output=True,
             text=True,
-            timeout=30,
+            timeout=60,
         )
-        line = result.stdout.strip().strip('"').strip("'").rstrip('.')
-        if line and 1 <= len(line.split()) <= 10:
-            return line
+        output = result.stdout.strip()
+
+        if with_animation:
+            lines = output.strip().split('\n')
+            line = lines[0].strip().strip('"').strip("'").rstrip('.')
+            anim_num = 1
+            if len(lines) >= 2:
+                try:
+                    anim_num = int(lines[-1].strip())
+                    anim_num = max(1, min(8, anim_num))
+                except ValueError:
+                    anim_num = random.randint(1, 8)
+            if line and 1 <= len(line.split()) <= 10:
+                return line, anim_num
+        else:
+            line = output.strip('"').strip("'").rstrip('.')
+            if line and 1 <= len(line.split()) <= 10:
+                return line
     except Exception as e:
         print(f"LLM error: {e}", file=sys.stderr)
     return None
@@ -213,39 +258,73 @@ def generate_audio(text: str, output_path: Path, agent_idx: int = 0) -> bool:
 
 
 def main():
-    if len(sys.argv) < 2:
-        print("Usage: dynamic_peon_tts.py <category> [transcript_summary]", file=sys.stderr)
+    args = sys.argv[1:]
+    if not args:
+        print("Usage: dynamic_peon_tts.py [--live] <category> [summary] [agent_idx]", file=sys.stderr)
         sys.exit(1)
 
-    category  = sys.argv[1]
-    summary   = sys.argv[2] if len(sys.argv) > 2 else ""
-    agent_idx = int(sys.argv[3]) if len(sys.argv) > 3 else 0
+    live_mode = False
+    if args[0] == "--live":
+        live_mode = True
+        args = args[1:]
 
-    # Generate a contextual Peon line
-    line = get_peon_line(category, summary)
+    category  = args[0] if args else "task.acknowledge"
+    summary   = args[1] if len(args) > 1 else ""
+    agent_idx = int(args[2]) if len(args) > 2 else 0
 
-    # Cache key includes agent index — same line spoken by different agents
-    # produces different audio because of different voice profiles.
-    cache_key = hashlib.md5(line.encode()).hexdigest()[:12]
-    cache_file = CACHE_DIR / f"peon_a{agent_idx}_{cache_key}.wav"
-    txt_file   = cache_file.with_suffix('.txt')
+    if live_mode:
+        # --- LIVE MODE (80% path) ---
+        # Synchronous: Haiku generates line + picks animation, Chatterbox synthesizes.
+        # Output: 3 lines → audio_path, peon_line, animation_number
+        anim_num = random.randint(1, 8)
+        line = None
 
-    if cache_file.exists():
-        if not txt_file.exists():
-            txt_file.write_text(line)
-        print(str(cache_file))
-        sys.exit(0)
+        if summary:
+            result = get_peon_line_llm(category, summary, with_animation=True)
+            if result:
+                line, anim_num = result
 
-    # Generate new audio with this agent's voice profile
-    start = time.time()
-    if generate_audio(line, cache_file, agent_idx):
-        elapsed = time.time() - start
+        if not line:
+            line = get_peon_line(category, summary)
+
+        cache_key = hashlib.md5(line.encode()).hexdigest()[:12]
+        cache_file = CACHE_DIR / f"peon_a{agent_idx}_{cache_key}.wav"
+        txt_file   = cache_file.with_suffix('.txt')
+
+        if not cache_file.exists():
+            start = time.time()
+            if not generate_audio(line, cache_file, agent_idx):
+                sys.exit(1)
+            print(f"Live: \"{line}\" anim={anim_num} in {time.time()-start:.1f}s", file=sys.stderr)
         txt_file.write_text(line)
+
+        # 3-line output: audio path, spoken line, animation number
         print(str(cache_file))
-        print(f"Agent {agent_idx}: \"{line}\" in {elapsed:.1f}s", file=sys.stderr)
+        print(line)
+        print(anim_num)
     else:
-        print("")
-        sys.exit(1)
+        # --- CACHE MODE (20% path / background warmer) ---
+        line = get_peon_line(category, summary)
+
+        cache_key = hashlib.md5(line.encode()).hexdigest()[:12]
+        cache_file = CACHE_DIR / f"peon_a{agent_idx}_{cache_key}.wav"
+        txt_file   = cache_file.with_suffix('.txt')
+
+        if cache_file.exists():
+            if not txt_file.exists():
+                txt_file.write_text(line)
+            print(str(cache_file))
+            sys.exit(0)
+
+        start = time.time()
+        if generate_audio(line, cache_file, agent_idx):
+            elapsed = time.time() - start
+            txt_file.write_text(line)
+            print(str(cache_file))
+            print(f"Cache: \"{line}\" in {elapsed:.1f}s", file=sys.stderr)
+        else:
+            print("")
+            sys.exit(1)
 
 
 if __name__ == "__main__":

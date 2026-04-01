@@ -3411,7 +3411,33 @@ print('DYN_TTS_ENABLED=' + q(_dyn_enabled))
 print('DYN_TTS_VENV=' + q(_dyn.get('venv_path', '')))
 print('DYN_TTS_SCRIPT=' + q(_dyn.get('script_path', '')))
 print('DYN_TTS_CATEGORY=' + q(category))
-print('DYN_TTS_SUMMARY=' + q(event_data.get('transcript_summary', '').strip()[:200]))
+# Build rich context for TTS: read last 2 assistant messages from session JSONL
+_tts_context = ''
+try:
+    _sid = event_data.get('session_id', '') or event_data.get('conversation_id', '')
+    _cwd = event_data.get('cwd', '') or (event_data.get('workspace_roots', [''])[0] if event_data.get('workspace_roots') else '')
+    if _sid and _cwd:
+        _slug = _cwd.replace('/', '-')
+        _jsonl = os.path.join(os.path.expanduser('~'), '.claude', 'projects', _slug, f'{_sid}.jsonl')
+        if os.path.isfile(_jsonl):
+            _atexts = []
+            with open(_jsonl) as _jf:
+                for _jline in _jf:
+                    _jobj = json.loads(_jline.strip())
+                    if _jobj.get('type') == 'assistant':
+                        for _blk in _jobj.get('message', {}).get('content', []):
+                            if isinstance(_blk, dict) and _blk.get('type') == 'text':
+                                _t = _blk['text'].strip()
+                                if _t and len(_t) > 15:
+                                    _atexts.append(_t)
+            # Take last 2 assistant texts, truncated
+            _last2 = _atexts[-2:] if len(_atexts) >= 2 else _atexts
+            _tts_context = ' | '.join(t[:250] for t in _last2)
+except Exception:
+    pass
+if not _tts_context:
+    _tts_context = event_data.get('transcript_summary', '').strip()[:500]
+print('DYN_TTS_SUMMARY=' + q(_tts_context))
 print('DYN_TTS_AGENT_IDX=' + q(str(_color_idx)))
 " <<< "$INPUT" 2>/dev/null)"
 
@@ -3526,6 +3552,30 @@ fi
 _run_sound_and_notify() {
   local _focused=""  # lazy: empty = not yet checked
 
+  # --- Live TTS: generate contextual voice line in real-time ---
+  # Always generates a fresh line from the agent's last 2 messages via Haiku + Chatterbox.
+  # Falls back to cached/static clip if generation fails.
+  if [ "${DYN_TTS_ENABLED:-false}" = "true" ] && [ -n "${DYN_TTS_SCRIPT:-}" ] && [ -f "${DYN_TTS_SCRIPT:-}" ] && [ -n "${DYN_TTS_SUMMARY:-}" ]; then
+    if [ -n "${DYN_TTS_VENV:-}" ] && [ -f "${DYN_TTS_VENV}/bin/activate" ]; then
+      source "${DYN_TTS_VENV}/bin/activate"
+    fi
+    local _live_out
+    _live_out=$(python3 "$DYN_TTS_SCRIPT" --live "$DYN_TTS_CATEGORY" "$DYN_TTS_SUMMARY" "${DYN_TTS_AGENT_IDX:-0}" 2>/dev/null)
+    if [ -n "$_live_out" ]; then
+      local _live_audio _live_line _live_anim
+      _live_audio=$(echo "$_live_out" | sed -n '1p')
+      _live_line=$(echo "$_live_out" | sed -n '2p')
+      _live_anim=$(echo "$_live_out" | sed -n '3p')
+      if [ -n "$_live_audio" ] && [ -f "$_live_audio" ]; then
+        SOUND_FILE="$_live_audio"
+        PEON_LINE="$_live_line"
+        local _anim_gif="${PEON_DIR}/packs/${ACTIVE_PACK:-peon}/animations/PeonTalk${_live_anim:-1}.gif"
+        [ -f "$_anim_gif" ] && ANIMATION_PATH="$_anim_gif"
+      fi
+    fi
+    # If live generation failed, falls through to cached SOUND_FILE from Python block
+  fi
+
   # --- Play sound ---
   if [ -n "$SOUND_FILE" ] && [ -f "$SOUND_FILE" ]; then
     local _skip_sound=false
@@ -3545,10 +3595,10 @@ _run_sound_and_notify() {
     [ "$_skip_sound" = "false" ] && play_sound "$SOUND_FILE" "$VOLUME"
   fi
 
-  # --- Dynamic TTS: generate unique Voxtral line in background for cache ---
+  # --- Background cache warmer: only runs when live TTS didn't fire (20% path) ---
+  # Generates a new clip for the cache so future 20% hits have fresh material.
   if [ "${DYN_TTS_ENABLED:-false}" = "true" ] && [ -n "${DYN_TTS_SCRIPT:-}" ] && [ -f "${DYN_TTS_SCRIPT:-}" ]; then
     (
-      # Activate the venv and run the dynamic TTS script
       if [ -n "${DYN_TTS_VENV:-}" ] && [ -f "${DYN_TTS_VENV}/bin/activate" ]; then
         source "${DYN_TTS_VENV}/bin/activate"
       fi

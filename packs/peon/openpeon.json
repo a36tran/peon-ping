@@ -23,7 +23,7 @@
             "begin",
             "new"
           ],
-          "animation": "animations/PeonReady1.gif"
+          "animation": "animations/PeonTalk1.gif"
         },
         {
           "file": "sounds/PeonWhat1.wav",
@@ -34,7 +34,7 @@
             "hello",
             "hey"
           ],
-          "animation": "animations/PeonWhat1.gif"
+          "animation": "animations/PeonTalk2.gif"
         },
         {
           "file": "sounds/PeonWhat4.wav",
@@ -46,7 +46,7 @@
             "help",
             "need"
           ],
-          "animation": "animations/PeonWhat4.gif"
+          "animation": "animations/PeonTalk3.gif"
         },
         {
           "file": "sounds/PeonStart3.wav",
@@ -57,7 +57,7 @@
             "task",
             "project"
           ],
-          "animation": "animations/PeonStart3.gif"
+          "animation": "animations/PeonTalk1.gif"
         },
         {
           "file": "sounds/PeonStart4.wav",
@@ -68,7 +68,7 @@
             "waiting",
             "what"
           ],
-          "animation": "animations/PeonStart4.gif"
+          "animation": "animations/PeonTalk2.gif"
         },
         {
           "file": "sounds/PeonStart5.wav",
@@ -79,7 +79,7 @@
             "another",
             "more"
           ],
-          "animation": "animations/PeonStart5.gif"
+          "animation": "animations/PeonTalk3.gif"
         }
       ]
     },
@@ -94,7 +94,7 @@
             "able",
             "possible"
           ],
-          "animation": "animations/PeonYes1.gif"
+          "animation": "animations/PeonTalk3.gif"
         },
         {
           "file": "sounds/PeonYes2.wav",
@@ -105,7 +105,7 @@
             "assist",
             "support"
           ],
-          "animation": "animations/PeonYes2.gif"
+          "animation": "animations/PeonTalk4.gif"
         },
         {
           "file": "sounds/PeonYes3.wav",
@@ -118,7 +118,7 @@
             "implement",
             "code"
           ],
-          "animation": "animations/PeonYes3.gif"
+          "animation": "animations/PeonTalk5.gif"
         },
         {
           "file": "sounds/PeonYes4.wav",
@@ -130,7 +130,7 @@
             "small",
             "update"
           ],
-          "animation": "animations/PeonYes4.gif"
+          "animation": "animations/PeonTalk6.gif"
         },
         {
           "file": "sounds/PeonYesAttack1.wav",
@@ -141,7 +141,7 @@
             "sure",
             "fine"
           ],
-          "animation": "animations/PeonYesAttack1.gif"
+          "animation": "animations/PeonTalk7.gif"
         },
         {
           "file": "sounds/PeonYesAttack2.wav",
@@ -152,7 +152,7 @@
             "repair",
             "resolve"
           ],
-          "animation": "animations/PeonYesAttack2.gif"
+          "animation": "animations/PeonTalk8.gif"
         },
         {
           "file": "sounds/PeonYesAttack3.wav",
@@ -164,13 +164,13 @@
             "redo",
             "change"
           ],
-          "animation": "animations/PeonYesAttack3.gif"
+          "animation": "animations/PeonTalk1.gif"
         },
         {
           "file": "sounds/PeonAck1.wav",
           "label": "Zug zug.",
           "sha256": "64d0a9340469f159959b7f2cd66a1b7813791d6eb41331f035c0b01193e9cdf5",
-          "animation": "animations/PeonAck1.gif"
+          "animation": "animations/PeonTalk2.gif"
         },
         {
           "file": "sounds/PeonAck2.wav",
@@ -181,7 +181,7 @@
             "update",
             "change"
           ],
-          "animation": "animations/PeonAck2.gif"
+          "animation": "animations/PeonTalk3.gif"
         },
         {
           "file": "sounds/PeonAck5.wav",
@@ -193,7 +193,7 @@
             "quick",
             "now"
           ],
-          "animation": "animations/PeonAck5.gif"
+          "animation": "animations/PeonTalk4.gif"
         },
         {
           "file": "sounds/PeonAck6.wav",
@@ -204,7 +204,7 @@
             "rewrite",
             "redo"
           ],
-          "animation": "animations/PeonAck6.gif"
+          "animation": "animations/PeonTalk5.gif"
         },
         {
           "file": "sounds/PeonAck7.wav",
@@ -215,7 +215,7 @@
             "release",
             "ship"
           ],
-          "animation": "animations/PeonAck7.gif"
+          "animation": "animations/PeonTalk6.gif"
         }
       ]
     },
@@ -225,7 +225,7 @@
           "file": "sounds/PeonWarcry1.wav",
           "label": "Why not?",
           "sha256": "a8405dccabe1de88a421e77526cc9f89acb6e1c0eb43011e31a63305d2a9c310",
-          "animation": "animations/PeonWarcry1.gif"
+          "animation": "animations/PeonTalk7.gif"
         },
         {
           "file": "sounds/PeonComplete1.wav",
@@ -237,7 +237,7 @@
             "finish",
             "fixed"
           ],
-          "animation": "animations/PeonComplete1.gif"
+          "animation": "animations/PeonTalk8.gif"
         },
         {
           "file": "sounds/PeonComplete2.wav",
@@ -249,7 +249,7 @@
             "pass",
             "build"
           ],
-          "animation": "animations/PeonComplete2.gif"
+          "animation": "animations/PeonTalk4.gif"
         },
         {
           "file": "sounds/PeonComplete3.wav",
@@ -260,13 +260,13 @@
             "everything",
             "full"
           ],
-          "animation": "animations/PeonComplete3.gif"
+          "animation": "animations/PeonTalk5.gif"
         },
         {
           "file": "sounds/PeonComplete4.wav",
           "label": "Finished! ...more work?",
           "sha256": "a3bba8803e2319b88cc1ea231a5cd498917f4986e168454822cbe5b00e8a1b9d",
-          "animation": "animations/PeonComplete4.gif"
+          "animation": "animations/PeonTalk6.gif"
         },
         {
           "file": "sounds/PeonComplete5.wav",
@@ -278,7 +278,7 @@
             "small",
             "typo"
           ],
-          "animation": "animations/PeonComplete5.gif"
+          "animation": "animations/PeonTalk7.gif"
         },
         {
           "file": "sounds/PeonComplete6.wav",
@@ -291,7 +291,7 @@
             "merge",
             "pr"
           ],
-          "animation": "animations/PeonComplete6.gif"
+          "animation": "animations/PeonTalk8.gif"
         }
       ]
     },
@@ -307,7 +307,7 @@
             "access",
             "wrong"
           ],
-          "animation": "animations/PeonAngry4.gif"
+          "animation": "animations/PeonTalk1.gif"
         },
         {
           "file": "sounds/PeonDeath.wav",
@@ -319,7 +319,7 @@
             "crash",
             "broken"
           ],
-          "animation": "animations/PeonDeath.gif"
+          "animation": "animations/PeonTalk4.gif"
         },
         {
           "file": "sounds/PeonError2.wav",
@@ -331,7 +331,7 @@
             "broken",
             "crash"
           ],
-          "animation": "animations/PeonError2.gif"
+          "animation": "animations/PeonTalk7.gif"
         },
         {
           "file": "sounds/PeonError3.wav",
@@ -342,7 +342,7 @@
             "critical",
             "panic"
           ],
-          "animation": "animations/PeonError3.gif"
+          "animation": "animations/PeonTalk1.gif"
         },
         {
           "file": "sounds/PeonError4.wav",
@@ -353,13 +353,13 @@
             "timeout",
             "flaky"
           ],
-          "animation": "animations/PeonError4.gif"
+          "animation": "animations/PeonTalk3.gif"
         },
         {
           "file": "sounds/PeonError5.wav",
           "label": "Work is da poop!",
           "sha256": "3fa86ab417026091690648defc248ab1dfd7eff0ab79dc0b7e3618f2a4e62955",
-          "animation": "animations/PeonError5.gif"
+          "animation": "animations/PeonTalk5.gif"
         },
         {
           "file": "sounds/PeonError6.wav",
@@ -370,7 +370,7 @@
             "not found",
             "undefined"
           ],
-          "animation": "animations/PeonError6.gif"
+          "animation": "animations/PeonTalk7.gif"
         }
       ]
     },
@@ -380,7 +380,7 @@
           "file": "sounds/PeonWhat2.wav",
           "label": "Hmm?",
           "sha256": "51d3de60bbb1973f291b7059dc1a8c0d44ff7f524d31881c4ab790c5a2922ef2",
-          "animation": "animations/PeonWhat2.gif"
+          "animation": "animations/PeonTalk2.gif"
         },
         {
           "file": "sounds/PeonWhat3.wav",
@@ -392,7 +392,7 @@
             "select",
             "option"
           ],
-          "animation": "animations/PeonWhat3.gif"
+          "animation": "animations/PeonTalk6.gif"
         },
         {
           "file": "sounds/PeonInput3.wav",
@@ -403,7 +403,7 @@
             "confirm",
             "permission"
           ],
-          "animation": "animations/PeonInput3.gif"
+          "animation": "animations/PeonTalk8.gif"
         },
         {
           "file": "sounds/PeonInput4.wav",
@@ -414,7 +414,7 @@
             "waiting",
             "stuck"
           ],
-          "animation": "animations/PeonInput4.gif"
+          "animation": "animations/PeonTalk2.gif"
         },
         {
           "file": "sounds/PeonInput5.wav",
@@ -425,7 +425,7 @@
             "answer",
             "respond"
           ],
-          "animation": "animations/PeonInput5.gif"
+          "animation": "animations/PeonTalk6.gif"
         },
         {
           "file": "sounds/PeonInput6.wav",
@@ -436,7 +436,7 @@
             "delete",
             "destructive"
           ],
-          "animation": "animations/PeonInput6.gif"
+          "animation": "animations/PeonTalk8.gif"
         }
       ]
     },
@@ -451,7 +451,7 @@
             "memory",
             "window"
           ],
-          "animation": "animations/PeonResource1.gif"
+          "animation": "animations/PeonTalk4.gif"
         },
         {
           "file": "sounds/PeonResource2.wav",
@@ -462,7 +462,7 @@
             "full",
             "overflow"
           ],
-          "animation": "animations/PeonResource2.gif"
+          "animation": "animations/PeonTalk5.gif"
         },
         {
           "file": "sounds/PeonResource3.wav",
@@ -473,7 +473,7 @@
             "compress",
             "truncate"
           ],
-          "animation": "animations/PeonResource3.gif"
+          "animation": "animations/PeonTalk7.gif"
         }
       ]
     },
@@ -483,31 +483,31 @@
           "file": "sounds/PeonAngry1.wav",
           "label": "Whaaat?",
           "sha256": "12383949b2a8241fd6f5a6edc03c0655f9765d0744a7aecc709d6026bb8f4698",
-          "animation": "animations/PeonAngry1.gif"
+          "animation": "animations/PeonTalk1.gif"
         },
         {
           "file": "sounds/PeonAngry2.wav",
           "label": "Me busy, leave me alone!",
           "sha256": "bbf910617a548e55a45d2a7ebc74e45fa18e8bc6a3004f84e6e1af94434b146d",
-          "animation": "animations/PeonAngry2.gif"
+          "animation": "animations/PeonTalk3.gif"
         },
         {
           "file": "sounds/PeonAngry3.wav",
           "label": "No time for play.",
           "sha256": "cf68875ec1600020d304c4b3c23a0116509acbf8e61d67d30c6d6ffcb9f13b69",
-          "animation": "animations/PeonAngry3.gif"
+          "animation": "animations/PeonTalk5.gif"
         },
         {
           "file": "sounds/PeonSpam4.wav",
           "label": "Stop poking me!",
           "sha256": "0360ef392a5292c19b54cc06875914f61f87f81bc25f5103b384f7257505c60d",
-          "animation": "animations/PeonSpam4.gif"
+          "animation": "animations/PeonTalk7.gif"
         },
         {
           "file": "sounds/PeonSpam5.wav",
           "label": "Me only have two hands!",
           "sha256": "7651915c6853f7ba55e71d5a950c46b582c3eb7e8a3f75bbb4fd32aee015587b",
-          "animation": "animations/PeonSpam5.gif"
+          "animation": "animations/PeonTalk1.gif"
         }
       ]
     }
