@@ -1,0 +1,515 @@
+{
+  "cesp_version": "1.0",
+  "name": "peon",
+  "display_name": "Orc Peon",
+  "version": "2.0.0",
+  "author": {
+    "name": "tonyyont",
+    "github": "tonyyont"
+  },
+  "license": "CC-BY-NC-4.0",
+  "language": "en",
+  "idle_animation": "animations/PeonIdle.gif",
+  "categories": {
+    "session.start": {
+      "sounds": [
+        {
+          "file": "sounds/PeonReady1.wav",
+          "label": "Ready to work!",
+          "sha256": "c821c124004af55b1d1bc97261e4f4521e234b78748addd585b3f03711f64584",
+          "keywords": [
+            "ready",
+            "start",
+            "begin",
+            "new"
+          ],
+          "animation": "animations/PeonReady1.gif"
+        },
+        {
+          "file": "sounds/PeonWhat1.wav",
+          "label": "Yes?",
+          "sha256": "d4f5696d9db6875c80c8dccf95f6d8047a4564b214be90792b8a766e313106a3",
+          "keywords": [
+            "yes",
+            "hello",
+            "hey"
+          ],
+          "animation": "animations/PeonWhat1.gif"
+        },
+        {
+          "file": "sounds/PeonWhat4.wav",
+          "label": "Something need doing?",
+          "sha256": "6ee4f9d9f9d2fede1f953a196de8875dba2ffefa0c5c732adad3de45bbaf090e",
+          "keywords": [
+            "task",
+            "request",
+            "help",
+            "need"
+          ],
+          "animation": "animations/PeonWhat4.gif"
+        },
+        {
+          "file": "sounds/PeonStart3.wav",
+          "label": "New task? Zug zug.",
+          "sha256": "372a96fc6af014b2eb81d9482be781264e42c5e9923d4cd2ef6fc2949fdd9eb1",
+          "keywords": [
+            "new",
+            "task",
+            "project"
+          ],
+          "animation": "animations/PeonStart3.gif"
+        },
+        {
+          "file": "sounds/PeonStart4.wav",
+          "label": "Me here. What now?",
+          "sha256": "6c9abad0632037918220484b4161262bfaa2454341f6b8cdc1264f826c1c5eef",
+          "keywords": [
+            "here",
+            "waiting",
+            "what"
+          ],
+          "animation": "animations/PeonStart4.gif"
+        },
+        {
+          "file": "sounds/PeonStart5.wav",
+          "label": "Another day, another task.",
+          "sha256": "11b023083ca78a8ede77c3deac8917227dd5fd8d05053fb448b544ab7842a008",
+          "keywords": [
+            "again",
+            "another",
+            "more"
+          ],
+          "animation": "animations/PeonStart5.gif"
+        }
+      ]
+    },
+    "task.acknowledge": {
+      "sounds": [
+        {
+          "file": "sounds/PeonYes1.wav",
+          "label": "I can do that.",
+          "sha256": "a644ec5632e566df6c057e124319884b5123eea5d5f54b04280b097c2231cc0b",
+          "keywords": [
+            "can",
+            "able",
+            "possible"
+          ],
+          "animation": "animations/PeonYes1.gif"
+        },
+        {
+          "file": "sounds/PeonYes2.wav",
+          "label": "Be happy to.",
+          "sha256": "1aaee40174ef4f6109dadc1d28edcbcd63eae27bd9e0b520c40c17e988a365d6",
+          "keywords": [
+            "help",
+            "assist",
+            "support"
+          ],
+          "animation": "animations/PeonYes2.gif"
+        },
+        {
+          "file": "sounds/PeonYes3.wav",
+          "label": "Work, work.",
+          "sha256": "18669847b60fc5b1bb41327dc075412aeb2a823d5a9d84476ddc2960baffa959",
+          "keywords": [
+            "build",
+            "write",
+            "create",
+            "implement",
+            "code"
+          ],
+          "animation": "animations/PeonYes3.gif"
+        },
+        {
+          "file": "sounds/PeonYes4.wav",
+          "label": "Okie dokie.",
+          "sha256": "89b9f19fec29fde3b513cc98bcf1614a6d264850f65e6816a4483ac49dc34cc2",
+          "keywords": [
+            "add",
+            "simple",
+            "small",
+            "update"
+          ],
+          "animation": "animations/PeonYes4.gif"
+        },
+        {
+          "file": "sounds/PeonYesAttack1.wav",
+          "label": "OK.",
+          "sha256": "2f22168c1e7ea041286a26d568771d0f89438229555020d6a4a00b4b860c67de",
+          "keywords": [
+            "ok",
+            "sure",
+            "fine"
+          ],
+          "animation": "animations/PeonYesAttack1.gif"
+        },
+        {
+          "file": "sounds/PeonYesAttack2.wav",
+          "label": "I can do that.",
+          "sha256": "bdf41f5f2d94103c8ef7a965701654a3921063920c7d98abd49c85eb064e1707",
+          "keywords": [
+            "fix",
+            "repair",
+            "resolve"
+          ],
+          "animation": "animations/PeonYesAttack2.gif"
+        },
+        {
+          "file": "sounds/PeonYesAttack3.wav",
+          "label": "Be happy to.",
+          "sha256": "097361087515743db44ee93bfc4865fc331d270cb512805844610259a012b869",
+          "keywords": [
+            "refactor",
+            "rewrite",
+            "redo",
+            "change"
+          ],
+          "animation": "animations/PeonYesAttack3.gif"
+        },
+        {
+          "file": "sounds/PeonAck1.wav",
+          "label": "Zug zug.",
+          "sha256": "64d0a9340469f159959b7f2cd66a1b7813791d6eb41331f035c0b01193e9cdf5",
+          "animation": "animations/PeonAck1.gif"
+        },
+        {
+          "file": "sounds/PeonAck2.wav",
+          "label": "Dabu.",
+          "sha256": "916364e7438034423f82d102f439bf99cd8c5719eb4b0e0093d3ff67bcd58755",
+          "keywords": [
+            "fix",
+            "update",
+            "change"
+          ],
+          "animation": "animations/PeonAck2.gif"
+        },
+        {
+          "file": "sounds/PeonAck5.wav",
+          "label": "On it, boss.",
+          "sha256": "5a5dd06c863d20b58c764378616fed62220f41eea04ad14d15be6e80bd60c4d1",
+          "keywords": [
+            "asap",
+            "urgent",
+            "quick",
+            "now"
+          ],
+          "animation": "animations/PeonAck5.gif"
+        },
+        {
+          "file": "sounds/PeonAck6.wav",
+          "label": "Me get right on that.",
+          "sha256": "bc5cac2a71071ff7e1ca2ee8a1ac6ae77399e048b6f2b0c6abcc8929b5d23330",
+          "keywords": [
+            "refactor",
+            "rewrite",
+            "redo"
+          ],
+          "animation": "animations/PeonAck6.gif"
+        },
+        {
+          "file": "sounds/PeonAck7.wav",
+          "label": "Swobu.",
+          "sha256": "1e4fee0cea44a6079be86162489e9c86dc66c6ab5692c63eaa41c0cf236a4bfb",
+          "keywords": [
+            "deploy",
+            "release",
+            "ship"
+          ],
+          "animation": "animations/PeonAck7.gif"
+        }
+      ]
+    },
+    "task.complete": {
+      "sounds": [
+        {
+          "file": "sounds/PeonWarcry1.wav",
+          "label": "Why not?",
+          "sha256": "a8405dccabe1de88a421e77526cc9f89acb6e1c0eb43011e31a63305d2a9c310",
+          "animation": "animations/PeonWarcry1.gif"
+        },
+        {
+          "file": "sounds/PeonComplete1.wav",
+          "label": "Work complete.",
+          "sha256": "ad1d038193050ce90f6af7a5ea1182221ff04854b2c532c6e4fb4e426077d864",
+          "keywords": [
+            "complete",
+            "done",
+            "finish",
+            "fixed"
+          ],
+          "animation": "animations/PeonComplete1.gif"
+        },
+        {
+          "file": "sounds/PeonComplete2.wav",
+          "label": "Job's done!",
+          "sha256": "d5e9cd63f9055a11236615f27fd87de2d067618ab1c397f72ddf37e08f44de57",
+          "keywords": [
+            "done",
+            "success",
+            "pass",
+            "build"
+          ],
+          "animation": "animations/PeonComplete2.gif"
+        },
+        {
+          "file": "sounds/PeonComplete3.wav",
+          "label": "All done. Me rest now?",
+          "sha256": "fc028d7329b3fbb769e506280404ba555f1d736ed76864faa00fa8fbbc593bd3",
+          "keywords": [
+            "all",
+            "everything",
+            "full"
+          ],
+          "animation": "animations/PeonComplete3.gif"
+        },
+        {
+          "file": "sounds/PeonComplete4.wav",
+          "label": "Finished! ...more work?",
+          "sha256": "a3bba8803e2319b88cc1ea231a5cd498917f4986e168454822cbe5b00e8a1b9d",
+          "animation": "animations/PeonComplete4.gif"
+        },
+        {
+          "file": "sounds/PeonComplete5.wav",
+          "label": "Done! Was easy.",
+          "sha256": "57010f1aba1b603a4d90071f0610c64ebd515f17fd3b788fdca445d458fddb98",
+          "keywords": [
+            "simple",
+            "trivial",
+            "small",
+            "typo"
+          ],
+          "animation": "animations/PeonComplete5.gif"
+        },
+        {
+          "file": "sounds/PeonComplete6.wav",
+          "label": "Lok'tar! Work complete.",
+          "sha256": "796997f8b7c37e559013a8953c343f71142a1bf271dc51ac70d8c69168655e85",
+          "keywords": [
+            "deploy",
+            "release",
+            "ship",
+            "merge",
+            "pr"
+          ],
+          "animation": "animations/PeonComplete6.gif"
+        }
+      ]
+    },
+    "task.error": {
+      "sounds": [
+        {
+          "file": "sounds/PeonAngry4.wav",
+          "label": "Me not that kind of orc!",
+          "sha256": "39493727ee0dc6f134ee1c666c63240c6c9df77bceb8b529b549aa980d3849df",
+          "keywords": [
+            "permission",
+            "denied",
+            "access",
+            "wrong"
+          ],
+          "animation": "animations/PeonAngry4.gif"
+        },
+        {
+          "file": "sounds/PeonDeath.wav",
+          "label": "Ugh.",
+          "sha256": "c46dd952a4dca36cc3e71b5594d6b102ad8366380ca411190e38290090d258c8",
+          "keywords": [
+            "error",
+            "fail",
+            "crash",
+            "broken"
+          ],
+          "animation": "animations/PeonDeath.gif"
+        },
+        {
+          "file": "sounds/PeonError2.wav",
+          "label": "Something broken...",
+          "sha256": "fb56dddd464bc03c862237cf930ccee00af54b936eafac4a56a3d4cfdc60924a",
+          "keywords": [
+            "error",
+            "fail",
+            "broken",
+            "crash"
+          ],
+          "animation": "animations/PeonError2.gif"
+        },
+        {
+          "file": "sounds/PeonError3.wav",
+          "label": "Uh oh. That not good.",
+          "sha256": "aaf0bc8f55739d30238cdc52c9ddab230a348409b907d9889c1743222645c78b",
+          "keywords": [
+            "fatal",
+            "critical",
+            "panic"
+          ],
+          "animation": "animations/PeonError3.gif"
+        },
+        {
+          "file": "sounds/PeonError4.wav",
+          "label": "Me try again?",
+          "sha256": "a1fc32bbdf535883cbfeef4d2980d525edba2969d4156ef74a40b333d0be9fc1",
+          "keywords": [
+            "retry",
+            "timeout",
+            "flaky"
+          ],
+          "animation": "animations/PeonError4.gif"
+        },
+        {
+          "file": "sounds/PeonError5.wav",
+          "label": "Work is da poop!",
+          "sha256": "3fa86ab417026091690648defc248ab1dfd7eff0ab79dc0b7e3618f2a4e62955",
+          "animation": "animations/PeonError5.gif"
+        },
+        {
+          "file": "sounds/PeonError6.wav",
+          "label": "Need more... something.",
+          "sha256": "5c3b32e694257560c9a7699c8c1da4a202519c14d6fd0c3f83fff0f7d3682df4",
+          "keywords": [
+            "missing",
+            "not found",
+            "undefined"
+          ],
+          "animation": "animations/PeonError6.gif"
+        }
+      ]
+    },
+    "input.required": {
+      "sounds": [
+        {
+          "file": "sounds/PeonWhat2.wav",
+          "label": "Hmm?",
+          "sha256": "51d3de60bbb1973f291b7059dc1a8c0d44ff7f524d31881c4ab790c5a2922ef2",
+          "animation": "animations/PeonWhat2.gif"
+        },
+        {
+          "file": "sounds/PeonWhat3.wav",
+          "label": "What you want?",
+          "sha256": "4e8197030f01cbaef968ddb9566f19bfd68b3af622748238a3049d218bb64eed",
+          "keywords": [
+            "choose",
+            "pick",
+            "select",
+            "option"
+          ],
+          "animation": "animations/PeonWhat3.gif"
+        },
+        {
+          "file": "sounds/PeonInput3.wav",
+          "label": "Me need orders!",
+          "sha256": "c5347cc8f7bcd475f5f2da9e7e1e130fa33633e784b2e625e3750ab523d9a5ac",
+          "keywords": [
+            "approve",
+            "confirm",
+            "permission"
+          ],
+          "animation": "animations/PeonInput3.gif"
+        },
+        {
+          "file": "sounds/PeonInput4.wav",
+          "label": "Boss? You there?",
+          "sha256": "c22a994beec2141cdf6234b278ff02c34384109948b0dacc1cccec6ceb70ce1d",
+          "keywords": [
+            "idle",
+            "waiting",
+            "stuck"
+          ],
+          "animation": "animations/PeonInput4.gif"
+        },
+        {
+          "file": "sounds/PeonInput5.wav",
+          "label": "Me waiting...",
+          "sha256": "b3c32159b864afc66a5a59212abe9301678b616925efd060ff9cb4f6e6be4ecd",
+          "keywords": [
+            "input",
+            "answer",
+            "respond"
+          ],
+          "animation": "animations/PeonInput5.gif"
+        },
+        {
+          "file": "sounds/PeonInput6.wav",
+          "label": "Can't do without boss say.",
+          "sha256": "e79b7675f1e54bfde18c04a6f1dc97ac8c76e25fe15bd01df878d13f65592a3d",
+          "keywords": [
+            "dangerous",
+            "delete",
+            "destructive"
+          ],
+          "animation": "animations/PeonInput6.gif"
+        }
+      ]
+    },
+    "resource.limit": {
+      "sounds": [
+        {
+          "file": "sounds/PeonResource1.wav",
+          "label": "We need more gold!",
+          "sha256": "729199745cee61789fca1fb58f7da2b5c868d7e91d6b4f3d621a16c34a16ea43",
+          "keywords": [
+            "context",
+            "memory",
+            "window"
+          ],
+          "animation": "animations/PeonResource1.gif"
+        },
+        {
+          "file": "sounds/PeonResource2.wav",
+          "label": "Not enough resources!",
+          "sha256": "4fdb50888571b642f6eda8b892996d6fdc082b5e3288e21e1a551d72cddaa9c2",
+          "keywords": [
+            "limit",
+            "full",
+            "overflow"
+          ],
+          "animation": "animations/PeonResource2.gif"
+        },
+        {
+          "file": "sounds/PeonResource3.wav",
+          "label": "Running low, boss.",
+          "sha256": "eae621b264c675dcbd2653132438a37417ab6243d814a02a9826d0359d280629",
+          "keywords": [
+            "compact",
+            "compress",
+            "truncate"
+          ],
+          "animation": "animations/PeonResource3.gif"
+        }
+      ]
+    },
+    "user.spam": {
+      "sounds": [
+        {
+          "file": "sounds/PeonAngry1.wav",
+          "label": "Whaaat?",
+          "sha256": "12383949b2a8241fd6f5a6edc03c0655f9765d0744a7aecc709d6026bb8f4698",
+          "animation": "animations/PeonAngry1.gif"
+        },
+        {
+          "file": "sounds/PeonAngry2.wav",
+          "label": "Me busy, leave me alone!",
+          "sha256": "bbf910617a548e55a45d2a7ebc74e45fa18e8bc6a3004f84e6e1af94434b146d",
+          "animation": "animations/PeonAngry2.gif"
+        },
+        {
+          "file": "sounds/PeonAngry3.wav",
+          "label": "No time for play.",
+          "sha256": "cf68875ec1600020d304c4b3c23a0116509acbf8e61d67d30c6d6ffcb9f13b69",
+          "animation": "animations/PeonAngry3.gif"
+        },
+        {
+          "file": "sounds/PeonSpam4.wav",
+          "label": "Stop poking me!",
+          "sha256": "0360ef392a5292c19b54cc06875914f61f87f81bc25f5103b384f7257505c60d",
+          "animation": "animations/PeonSpam4.gif"
+        },
+        {
+          "file": "sounds/PeonSpam5.wav",
+          "label": "Me only have two hands!",
+          "sha256": "7651915c6853f7ba55e71d5a950c46b582c3eb7e8a3f75bbb4fd32aee015587b",
+          "animation": "animations/PeonSpam5.gif"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,31 @@
+# Compiled binary
+peon_overlay
+
+# Generated / cached audio
+packs/peon/cache/
+generated_audio/
+generated_video/
+video_frames/
+animations/
+
+# Large third-party projects
+SadTalker/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+scripts/__pycache__/
+.venv/
+venv/
+
+# macOS
+.DS_Store
+*.DS_Store
+
+# Logs
+*.log
+hook-handle-use.log
+
+# Eval outputs
+eval_results.json
