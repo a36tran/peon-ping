@@ -2654,7 +2654,7 @@ config_path = '$CONFIG_PY'
 state_file = '$STATE_PY'
 peon_dir = '$PEON_DIR_PY'
 paused = '$PAUSED' == 'true'
-agent_modes = {'delegate'}
+agent_modes = set(['delegate'])
 state_dirty = False
 
 # --- Load config ---
@@ -2685,7 +2685,7 @@ suppress_sound_when_tab_focused = str(cfg.get('suppress_sound_when_tab_focused',
 
 cats = cfg.get('categories', {})
 cat_enabled = {}
-default_off = {'task.acknowledge'}
+default_off = set(['task.acknowledge'])
 for c in ['session.start','task.acknowledge','task.complete','task.error','input.required','resource.limit','user.spam']:
     default = False if c in default_off else True
     cat_enabled[c] = str(cats.get(c, default)).lower() == 'true'
@@ -3400,6 +3400,7 @@ print('ICON_PATH=' + q(icon_path))
 print('ANIMATION_PATH=' + q(animation_path if 'animation_path' in dir() else ''))
 print('AGENT_COLOR=' + q(_agent_bg_color))
 print('PEON_LINE=' + q(_dyn_line_text if '_dyn_line_text' in dir() else ''))
+print('AGENT_LABEL=')
 print('TRAINER_SOUND=' + q(trainer_sound))
 print('TRAINER_MSG=' + q(trainer_msg))
 print('TAB_COLOR_RGB=' + q(tab_color_rgb))
@@ -3443,6 +3444,13 @@ print('DYN_TTS_AGENT_IDX=' + q(str(_color_idx)))
 
 # If Python signalled early exit (disabled, agent, unknown event), bail out
 [ "${PEON_EXIT:-true}" = "true" ] && exit 0
+
+# --- Build agent label from tmux window name (e.g. "Agent 009 [BLE-Audio]") ---
+# Falls back to "Desktop" for non-tmux sessions (Claude Desktop app)
+if [ -n "${TMUX:-}" ] && command -v tmux &>/dev/null; then
+  AGENT_LABEL=$(tmux display-message -p '#{window_name}' 2>/dev/null || echo "")
+fi
+: "${AGENT_LABEL:=Desktop}"
 
 HEADPHONES_DETECTED=true
 if [ "${HEADPHONES_ONLY:-false}" = "true" ]; then
@@ -3552,28 +3560,22 @@ fi
 _run_sound_and_notify() {
   local _focused=""  # lazy: empty = not yet checked
 
-  # --- Live TTS: generate contextual voice line in real-time ---
-  # Always generates a fresh line from the agent's last 2 messages via Haiku + Chatterbox.
-  # Falls back to cached/static clip if generation fails.
+  # --- Live caption: Haiku generates contextual line + animation (~2-3s) ---
+  # Audio stays cached (instant playback), but the CAPTION is always about THIS event.
+  # Chatterbox generates the audio in background for next time.
   if [ "${DYN_TTS_ENABLED:-false}" = "true" ] && [ -n "${DYN_TTS_SCRIPT:-}" ] && [ -f "${DYN_TTS_SCRIPT:-}" ] && [ -n "${DYN_TTS_SUMMARY:-}" ]; then
     if [ -n "${DYN_TTS_VENV:-}" ] && [ -f "${DYN_TTS_VENV}/bin/activate" ]; then
       source "${DYN_TTS_VENV}/bin/activate"
     fi
-    local _live_out
-    _live_out=$(python3 "$DYN_TTS_SCRIPT" --live "$DYN_TTS_CATEGORY" "$DYN_TTS_SUMMARY" "${DYN_TTS_AGENT_IDX:-0}" 2>/dev/null)
-    if [ -n "$_live_out" ]; then
-      local _live_audio _live_line _live_anim
-      _live_audio=$(echo "$_live_out" | sed -n '1p')
-      _live_line=$(echo "$_live_out" | sed -n '2p')
-      _live_anim=$(echo "$_live_out" | sed -n '3p')
-      if [ -n "$_live_audio" ] && [ -f "$_live_audio" ]; then
-        SOUND_FILE="$_live_audio"
-        PEON_LINE="$_live_line"
-        local _anim_gif="${PEON_DIR}/packs/${ACTIVE_PACK:-peon}/animations/PeonTalk${_live_anim:-1}.gif"
-        [ -f "$_anim_gif" ] && ANIMATION_PATH="$_anim_gif"
-      fi
+    # --caption mode: only calls Haiku (no Chatterbox), returns line + animation number
+    local _cap_out
+    _cap_out=$(python3 "$DYN_TTS_SCRIPT" --caption "$DYN_TTS_CATEGORY" "$DYN_TTS_SUMMARY" "${DYN_TTS_AGENT_IDX:-0}" 2>/dev/null)
+    if [ -n "$_cap_out" ]; then
+      PEON_LINE=$(echo "$_cap_out" | sed -n '1p')
+      local _cap_anim=$(echo "$_cap_out" | sed -n '2p')
+      local _anim_gif="${PEON_DIR}/packs/${ACTIVE_PACK:-peon}/animations/PeonTalk${_cap_anim:-1}.gif"
+      [ -f "$_anim_gif" ] && ANIMATION_PATH="$_anim_gif"
     fi
-    # If live generation failed, falls through to cached SOUND_FILE from Python block
   fi
 
   # --- Play sound ---
@@ -3595,14 +3597,15 @@ _run_sound_and_notify() {
     [ "$_skip_sound" = "false" ] && play_sound "$SOUND_FILE" "$VOLUME"
   fi
 
-  # --- Background cache warmer: only runs when live TTS didn't fire (20% path) ---
-  # Generates a new clip for the cache so future 20% hits have fresh material.
-  if [ "${DYN_TTS_ENABLED:-false}" = "true" ] && [ -n "${DYN_TTS_SCRIPT:-}" ] && [ -f "${DYN_TTS_SCRIPT:-}" ]; then
+  # --- Background LLM TTS: generates contextual clip for next event ---
+  # Uses --live mode (Haiku + Chatterbox) so every cached clip is LLM-generated
+  # and relevant to the agent's recent activity. Takes ~15s in background.
+  if [ "${DYN_TTS_ENABLED:-false}" = "true" ] && [ -n "${DYN_TTS_SCRIPT:-}" ] && [ -f "${DYN_TTS_SCRIPT:-}" ] && [ -n "${DYN_TTS_SUMMARY:-}" ]; then
     (
       if [ -n "${DYN_TTS_VENV:-}" ] && [ -f "${DYN_TTS_VENV}/bin/activate" ]; then
         source "${DYN_TTS_VENV}/bin/activate"
       fi
-      python3 "$DYN_TTS_SCRIPT" "$DYN_TTS_CATEGORY" "$DYN_TTS_SUMMARY" "${DYN_TTS_AGENT_IDX:-0}" >/dev/null 2>&1
+      python3 "$DYN_TTS_SCRIPT" --live "$DYN_TTS_CATEGORY" "$DYN_TTS_SUMMARY" "${DYN_TTS_AGENT_IDX:-0}" >/dev/null 2>&1
     ) &
     disown
   fi
@@ -3622,7 +3625,7 @@ _run_sound_and_notify() {
       _overlay_dur=$(python3 -c \
         "d=float('${_audio_dur:-0}') if '${_audio_dur:-0}'.strip() else 0; print(f'{max(d+1.5, 4.0):.2f}')" \
         2>/dev/null || echo "5")
-      "$_overlay_bin" "$ANIMATION_PATH" "$_overlay_dur" "${AGENT_COLOR:-1e0f05}" "${PEON_LINE:-}" >/dev/null 2>&1 &
+      "$_overlay_bin" "$ANIMATION_PATH" "$_overlay_dur" "${AGENT_COLOR:-1e0f05}" "${PEON_LINE:-}" "${AGENT_LABEL:-}" >/dev/null 2>&1 &
       disown
     fi
   fi

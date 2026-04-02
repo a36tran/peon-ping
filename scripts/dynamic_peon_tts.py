@@ -91,6 +91,11 @@ PEON_TEMPLATES = {
 
 
 CLAUDE_BIN = "/Users/alexandertran/.npm-global/bin/claude"
+# Local API proxy for Haiku calls (background TTS generation)
+API_PROXY_URL = "http://localhost:3456/v1/messages"
+# Ollama for fast caption generation (~0.4s warm)
+OLLAMA_URL = "http://localhost:11434/api/chat"
+OLLAMA_MODEL = "gemma3:4b"
 
 # Per-agent voice profiles — same reference audio, different character feel.
 # exaggeration: emotional range (0=flat, 1=very expressive)
@@ -127,15 +132,90 @@ ANIMATION_DESCRIPTIONS = {
 }
 
 
+def _call_ollama_caption(category: str, summary: str) -> str | None:
+    """Generate a peon caption via local Ollama (~0.4s warm). Returns line or None."""
+    try:
+        import urllib.request
+        import json as _json
+
+        short = summary[:80].rsplit(' ', 1)[0] if len(summary) > 80 else summary
+        tone = CATEGORY_TONE.get(category, "flat")
+
+        payload = _json.dumps({
+            "model": OLLAMA_MODEL,
+            "messages": [
+                {"role": "system", "content": (
+                    "You are a Warcraft 3 Peon orc who codes. "
+                    "Speak in 3-5 broken-English words with orcish flavor (Zug zug, Dabu, Lok-tar). "
+                    "Use Me not I. Reference the SPECIFIC action/outcome. Deadpan and tired."
+                )},
+                {"role": "user", "content": f"Tone: {tone}\nReact to: {short}"},
+            ],
+            "stream": False,
+            "options": {"num_predict": 15, "temperature": 0.8},
+        }).encode()
+
+        req = urllib.request.Request(OLLAMA_URL, data=payload,
+                                     headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            data = _json.loads(resp.read())
+            line = data.get("message", {}).get("content", "").strip()
+            # Clean up: first line only, strip stage directions and quotes
+            line = line.split('\n')[0].strip().strip('"').strip("'").rstrip('.')
+            # Remove stage directions like "(nervously...)" or "*fidgets*"
+            if line.startswith('(') or line.startswith('*'):
+                return None
+            if line and 1 <= len(line.split()) <= 8:
+                return line
+    except Exception as e:
+        print(f"Ollama caption error: {e}", file=sys.stderr)
+    return None
+
+
+def _call_haiku(prompt: str) -> str | None:
+    """Call Haiku via local API proxy (fast) or Claude CLI (fallback)."""
+    import subprocess, json as _json
+
+    # Fast path: local API proxy (~1-2s vs ~5s for CLI)
+    try:
+        import urllib.request
+        payload = _json.dumps({
+            "model": "claude-haiku-4-5-20251001",
+            "max_tokens": 60,
+            "messages": [{"role": "user", "content": prompt}],
+        }).encode()
+        req = urllib.request.Request(
+            API_PROXY_URL,
+            data=payload,
+            headers={"Content-Type": "application/json", "anthropic-version": "2023-06-01"},
+        )
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            data = _json.loads(resp.read())
+            for block in data.get("content", []):
+                if block.get("type") == "text":
+                    return block["text"].strip()
+    except Exception as e:
+        print(f"API proxy failed ({e}), falling back to CLI", file=sys.stderr)
+
+    # Fallback: Claude CLI
+    try:
+        result = subprocess.run(
+            [CLAUDE_BIN, "--print", "--model", "claude-haiku-4-5-20251001"],
+            input=prompt, capture_output=True, text=True, timeout=60,
+        )
+        return result.stdout.strip()
+    except Exception as e:
+        print(f"CLI failed: {e}", file=sys.stderr)
+    return None
+
+
 def get_peon_line_llm(category: str, summary: str, with_animation: bool = False) -> str | tuple[str, int] | None:
-    """Generate a contextual Peon line via Claude CLI.
+    """Generate a contextual Peon line via Haiku.
 
     If with_animation=True, also returns animation number (1-8).
     Returns None on failure.
     """
     try:
-        import subprocess
-
         tone = CATEGORY_TONE.get(category, "flat")
 
         anim_block = ""
@@ -152,13 +232,15 @@ Line 2: just the animation number (1-8)"""
         else:
             anim_block = "\n\nOutput ONLY the voice line. No quotes, no punctuation at end unless it's ! or ?"
 
+        short_summary = summary[:80].rsplit(' ', 1)[0] if len(summary) > 80 else summary
+
         prompt = f"""You are a Warcraft 3 Peon — a tired orc laborer who codes. React to what your Claude Code agent just did.
 
 Tone: {tone}
-Agent's recent activity: {summary}
+Agent's recent activity: {short_summary}
 
 Rules:
-- MAX 6 words. Shorter is better.
+- 2-4 words ideal. MAX 5 words.
 - Use "Me" not "I" ("Me fixed it", not "I fixed it")
 - Your line MUST reference something SPECIFIC from the agent's activity above — what action it took, what outcome happened, what file it touched, what error occurred. Be concrete, not generic.
 - OK: "Auth tests all pass now", "Build broke, me fix", "Wrote six new files dabu"
@@ -166,14 +248,9 @@ Rules:
 - Orcish flavor OK: Zug zug, Dabu, Lok'tar, Swobu — but always combined with specific context
 - Deadpan delivery — state facts flatly, like you're exhausted from the work{anim_block}"""
 
-        result = subprocess.run(
-            [CLAUDE_BIN, "--print", "--model", "claude-haiku-4-5-20251001"],
-            input=prompt,
-            capture_output=True,
-            text=True,
-            timeout=60,
-        )
-        output = result.stdout.strip()
+        output = _call_haiku(prompt)
+        if not output:
+            return None
 
         if with_animation:
             lines = output.strip().split('\n')
@@ -215,13 +292,22 @@ def get_peon_line(category: str, summary: str = "") -> str:
     return random.choice(best)
 
 
+FFMPEG_BIN = "/opt/homebrew/bin/ffmpeg"
+
+
 def generate_audio(text: str, output_path: Path, agent_idx: int = 0) -> bool:
     """Generate audio using Chatterbox TTS with per-agent voice variation."""
     try:
         import torch
         import torchaudio
-        from chatterbox.tts import ChatterboxTTS
         import subprocess
+
+        # Redirect stdout during model import/load — Chatterbox prints status
+        # messages that pollute stdout which we use for IPC with peon.sh.
+        _real_stdout = sys.stdout
+        sys.stdout = sys.stderr
+
+        from chatterbox.tts import ChatterboxTTS
 
         device = "mps" if torch.backends.mps.is_available() else "cpu"
 
@@ -238,21 +324,26 @@ def generate_audio(text: str, output_path: Path, agent_idx: int = 0) -> bool:
             cfg_weight=profile["cfg_weight"],
         )
 
+        # Restore stdout for our print() calls
+        sys.stdout = _real_stdout
+
         output_path.parent.mkdir(parents=True, exist_ok=True)
         tmp_path = output_path.with_suffix('.tmp.wav')
         torchaudio.save(str(tmp_path), wav, model.sr)
 
         # Normalize + trim silence to match static pack files
+        ffmpeg = FFMPEG_BIN if os.path.isfile(FFMPEG_BIN) else "ffmpeg"
         subprocess.run([
-            "ffmpeg", "-y", "-i", str(tmp_path),
+            ffmpeg, "-y", "-i", str(tmp_path),
             "-af", "silenceremove=start_periods=1:start_silence=0.05:start_threshold=-40dB,"
                    "areverse,silenceremove=start_periods=1:start_silence=0.05:start_threshold=-40dB,"
                    "areverse,loudnorm=I=-16:TP=-1.5:LRA=11",
             "-ac", "1", "-ar", "22050", str(output_path)
-        ], capture_output=True, timeout=30)
+        ], capture_output=True, timeout=60)
         tmp_path.unlink(missing_ok=True)
         return output_path.exists()
     except Exception as e:
+        sys.stdout = sys.__stdout__  # safety restore
         print(f"ERROR: {e}", file=sys.stderr)
     return False
 
@@ -260,19 +351,35 @@ def generate_audio(text: str, output_path: Path, agent_idx: int = 0) -> bool:
 def main():
     args = sys.argv[1:]
     if not args:
-        print("Usage: dynamic_peon_tts.py [--live] <category> [summary] [agent_idx]", file=sys.stderr)
+        print("Usage: dynamic_peon_tts.py [--live|--caption] <category> [summary] [agent_idx]", file=sys.stderr)
         sys.exit(1)
 
     live_mode = False
+    caption_mode = False
     if args[0] == "--live":
         live_mode = True
+        args = args[1:]
+    elif args[0] == "--caption":
+        caption_mode = True
         args = args[1:]
 
     category  = args[0] if args else "task.acknowledge"
     summary   = args[1] if len(args) > 1 else ""
     agent_idx = int(args[2]) if len(args) > 2 else 0
 
-    if live_mode:
+    if caption_mode:
+        # --- CAPTION MODE: Ollama (local, ~0.4s) for instant contextual captions ---
+        anim_num = random.randint(1, 8)
+        line = None
+        if summary:
+            line = _call_ollama_caption(category, summary)
+        if not line:
+            line = get_peon_line(category, summary)
+        print(line)
+        print(anim_num)
+        sys.exit(0)
+
+    elif live_mode:
         # --- LIVE MODE (80% path) ---
         # Synchronous: Haiku generates line + picks animation, Chatterbox synthesizes.
         # Output: 3 lines → audio_path, peon_line, animation_number

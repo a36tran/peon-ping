@@ -12,10 +12,11 @@ guard args.count >= 2 else {
     exit(1)
 }
 
-let gifPath  = args[1]
-let duration = args.count >= 3 ? (Double(args[2]) ?? 8.0) : 8.0
-let bgHex    = args.count >= 4 ? args[3] : "1e0f05"
-let peonLine = args.count >= 5 ? args[4] : ""
+let gifPath    = args[1]
+let duration   = args.count >= 3 ? (Double(args[2]) ?? 8.0) : 8.0
+let bgHex      = args.count >= 4 ? args[3] : "1e0f05"
+let peonLine   = args.count >= 5 ? args[4] : ""
+let agentLabel = args.count >= 6 ? args[5] : ""
 
 func hexToRGB(_ hex: String) -> (CGFloat, CGFloat, CGFloat) {
     let h = hex.count == 6 ? hex : "1e0f05"
@@ -32,22 +33,26 @@ guard FileManager.default.fileExists(atPath: gifPath) else {
     exit(1)
 }
 
-// ── Load action GIF + idle GIF ────────────────────────────────────────────────
-// Idle GIF lives in the same animations/ folder as the action GIF
-let animDir  = URL(fileURLWithPath: gifPath).deletingLastPathComponent()
-let idlePath = animDir.appendingPathComponent("PeonIdle.gif").path
+// ── Load action GIF + idle GIF + orc border ──────────────────────────────────
+let animDir    = URL(fileURLWithPath: gifPath).deletingLastPathComponent()
+let idlePath   = animDir.appendingPathComponent("PeonIdle.gif").path
+let borderPath = animDir.appendingPathComponent("orc-border.png").path
 let actionData = (try? Data(contentsOf: URL(fileURLWithPath: gifPath))) ?? Data()
 let idleData   = FileManager.default.fileExists(atPath: idlePath)
     ? ((try? Data(contentsOf: URL(fileURLWithPath: idlePath))) ?? Data())
-    : actionData   // fallback: loop action if no idle found
+    : actionData
+let borderData = FileManager.default.fileExists(atPath: borderPath)
+    ? ((try? Data(contentsOf: URL(fileURLWithPath: borderPath))) ?? Data())
+    : Data()
 let b64Action = actionData.base64EncodedString()
 let b64Idle   = idleData.base64EncodedString()
+let b64Border = borderData.base64EncodedString()
 
 // ── Window setup ──────────────────────────────────────────────────────────────
 let app = NSApplication.shared
 app.setActivationPolicy(.accessory)
 
-let gifSize     = NSSize(width: 300, height: 300)
+let gifSize     = NSSize(width: 240, height: 240)
 let screen      = NSScreen.screens.first ?? NSScreen.main!
 let screenFrame = screen.visibleFrame
 let originX     = screenFrame.minX + 20
@@ -72,25 +77,51 @@ let safeLine = peonLine
     .replacingOccurrences(of: "&", with: "&amp;")
     .replacingOccurrences(of: "<", with: "&lt;")
     .replacingOccurrences(of: "\"", with: "&quot;")
+// Agent label bar at the top (e.g. "Desktop: peon #a3f")
+let safeLabel = agentLabel
+    .replacingOccurrences(of: "&", with: "&amp;")
+    .replacingOccurrences(of: "<", with: "&lt;")
+    .replacingOccurrences(of: "\"", with: "&quot;")
+let labelHTML = safeLabel.isEmpty ? "" : """
+<div style="position:absolute;top:4px;left:14px;right:14px;z-index:3;\
+background:rgba(0,0,0,0.75);padding:2px 6px;border-radius:3px;\
+text-align:center;font-family:-apple-system,Helvetica,sans-serif;font-size:9px;\
+font-weight:600;color:rgba(255,255,255,0.85);letter-spacing:0.5px;\
+text-transform:uppercase;text-shadow:1px 1px 2px #000">\
+\(safeLabel)</div>
+"""
+
+// Caption subtitle at the bottom (spoken line text)
 let subtitleHTML = safeLine.isEmpty ? "" : """
-<div style="position:absolute;bottom:12px;left:12px;right:12px;\
-background:rgba(0,0,0,0.78);padding:5px 8px;border-radius:5px;\
-text-align:center;font-family:Georgia,serif;font-size:13px;\
-font-weight:bold;color:#fff;letter-spacing:0.3px;line-height:1.3">\
+<div style="position:absolute;bottom:12px;left:14px;right:14px;z-index:3;\
+background:rgba(0,0,0,0.82);padding:4px 8px;border-radius:3px;\
+text-align:center;font-family:Georgia,serif;font-size:11px;\
+font-weight:bold;color:#fff;letter-spacing:0.3px;line-height:1.3;\
+text-shadow:1px 1px 2px #000">\
 \(safeLine)</div>
 """
 
 // Talk window = duration minus 1.5s buffer (fade + brief idle).
-// JS swaps to idle at exactly this point so the action GIF plays
-// while the TTS audio is running, then the orc relaxes before fade-out.
 let talkMs = Int(max(duration - 1.5, 1.5) * 1000)
+
+// Border overlay: WC3 orc-border.png layered on top of the GIF via position:absolute.
+// Border image has a transparent center, so the peon portrait shows through.
+// Border at full window size; portrait is inset to fit inside the frame
+let borderHTML = b64Border.isEmpty ? "" : """
+<img src="data:image/png;base64,\(b64Border)" \
+style="position:absolute;top:0;left:0;width:100%;height:100%;\
+pointer-events:none;z-index:2">
+"""
 
 let html = """
 <!DOCTYPE html><html>
-<body style="margin:0;padding:8px;background:\(hexBg);overflow:hidden;\
-box-sizing:border-box;width:300px;height:300px;position:relative">
+<body style="margin:0;padding:0;background:transparent;overflow:hidden;\
+width:240px;height:240px;position:relative;background:#1a1a1a">
 <img id="orc" src="data:image/gif;base64,\(b64Action)"
-     style="width:100%;height:100%;display:block;object-fit:fill;border-radius:4px">
+     style="position:absolute;top:16px;left:19px;width:203px;height:208px;\
+display:block;object-fit:fill;z-index:1">
+\(borderHTML)
+\(labelHTML)
 \(subtitleHTML)
 <script>
 var idle = new Image();
